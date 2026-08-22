@@ -9,6 +9,8 @@ final class GroupingTests: XCTestCase {
         cwd: String = "/Users/example/proj",
         task: String? = nil,
         message: String? = nil,
+        sessionTitle: String? = nil,
+        lastAssistantMessage: String? = nil,
         createdAt: Int64 = 0,
         since: Int64 = 0
     ) -> Agent {
@@ -20,6 +22,8 @@ final class GroupingTests: XCTestCase {
             cwd: cwd,
             task: task,
             message: message,
+            sessionTitle: sessionTitle,
+            lastAssistantMessage: lastAssistantMessage,
             createdAt: createdAt,
             since: since,
             lastSeen: since
@@ -92,7 +96,38 @@ final class GroupingTests: XCTestCase {
         XCTAssertEqual(row.primaryLine, "task text")
     }
 
-    func testPrimaryLinePromotesToLabelWhenNeitherMessageNorTaskPresent() {
+
+    func testIdleRowUsesSessionTitleWhenTaskIsNil() {
+        let a = agent(target: "t", status: .idle, task: nil, sessionTitle: "my-session")
+        let row = Grouping.makeRow(agent: a, now: 0, home: nil)
+        XCTAssertEqual(row.primaryLine, "my-session")
+    }
+
+    func testIdleRowPrefersSessionTitleOverTask() {
+        let a = agent(target: "t", status: .idle, task: "fix the bug", sessionTitle: "my-session")
+        let row = Grouping.makeRow(agent: a, now: 0, home: nil)
+        XCTAssertEqual(row.primaryLine, "my-session")
+    }
+
+    func testIdleRowPrefersSessionTitleOverLastAssistantMessage() {
+        let a = agent(target: "t", status: .idle, task: nil, sessionTitle: "my-session", lastAssistantMessage: "Done.")
+        let row = Grouping.makeRow(agent: a, now: 0, home: nil)
+        XCTAssertEqual(row.primaryLine, "my-session")
+    }
+
+    func testIdleRowUsesLastAssistantMessageWhenTaskIsNil() {
+        let a = agent(target: "t", status: .idle, task: nil, lastAssistantMessage: "Done. All tests pass.")
+        let row = Grouping.makeRow(agent: a, now: 0, home: nil)
+        XCTAssertEqual(row.primaryLine, "Done. All tests pass.")
+    }
+
+    func testIdleRowPrefersTaskOverLastAssistantMessage() {
+        let a = agent(target: "t", status: .idle, task: "fix the bug", lastAssistantMessage: "Done.")
+        let row = Grouping.makeRow(agent: a, now: 0, home: nil)
+        XCTAssertEqual(row.primaryLine, "fix the bug")
+    }
+
+    func testPrimaryLinePromotesToLabelWhenNeitherMessageNorTaskNorLastAssistantMessagePresent() {
         let a = agent(target: "t", status: .idle, cwd: "/Users/example/proj/foo", task: nil, message: nil)
         let row = Grouping.makeRow(agent: a, now: 0, home: "/Users/example")
         XCTAssertEqual(row.primaryLine, row.label)

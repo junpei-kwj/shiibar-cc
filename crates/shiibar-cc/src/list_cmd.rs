@@ -135,6 +135,7 @@ mod tests {
             cwd: cwd.to_string(),
             task: None,
             message: None,
+            session_title: None,
             last_assistant_message: None,
             created_at: since,
             last_report_at: since,

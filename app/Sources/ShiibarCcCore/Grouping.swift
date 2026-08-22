@@ -54,7 +54,7 @@ public enum Grouping {
         if agent.status == .waiting {
             primary = agent.message ?? agent.task ?? label
         } else {
-            primary = agent.task ?? label
+            primary = agent.sessionTitle ?? agent.task ?? agent.lastAssistantMessage ?? label
         }
         return AgentRow(
             target: agent.target,

@@ -30,6 +30,8 @@ pub struct AgentEntry {
     /// or a reconcile's `waitingFor`). Cleared whenever the entry leaves
     /// `waiting` (§3.6).
     pub message: Option<String>,
+    #[serde(default)]
+    pub session_title: Option<String>,
     /// Last assistant reply as of the most recent completion (Stop with
     /// empty `background_tasks`), first 200 chars (§9). Cleared whenever the
     /// entry transitions to `working` (§3.6 — same "not the current state's
@@ -63,6 +65,7 @@ impl AgentEntry {
             cwd: self.cwd.clone(),
             task: self.task.clone(),
             message: self.message.clone(),
+            session_title: self.session_title.clone(),
             last_assistant_message: self.last_assistant_message.clone(),
             created_at: self.created_at,
             last_report_at: self.last_report_at,
@@ -88,6 +91,7 @@ impl AgentEntry {
         Option<&str>,
         Option<&str>,
         Option<&str>,
+        Option<&str>,
         i64,
     ) {
         (
@@ -97,6 +101,7 @@ impl AgentEntry {
             self.cwd.as_str(),
             self.task.as_deref(),
             self.message.as_deref(),
+            self.session_title.as_deref(),
             self.last_assistant_message.as_deref(),
             self.last_report_at,
         )
@@ -185,6 +190,7 @@ mod tests {
             last_seen: 2,
             task: None,
             message: None,
+            session_title: None,
             last_assistant_message: None,
             created_at: 1,
             last_report_at: 1,

@@ -63,6 +63,7 @@ public struct Agent: Equatable, Decodable, Sendable {
     public let cwd: String
     public let task: String?
     public let message: String?
+    public let sessionTitle: String?
     /// Last assistant reply as of the most recent completion (§3.6),
     /// truncated to 200 chars (§9). `nil` while `working`, or before any
     /// completion has happened yet.
@@ -85,6 +86,7 @@ public struct Agent: Equatable, Decodable, Sendable {
         case target, status, unreviewed
         case sessionId = "session_id"
         case cwd, task, message
+        case sessionTitle = "session_title"
         case lastAssistantMessage = "last_assistant_message"
         case createdAt = "created_at"
         case lastReportAt = "last_report_at"
@@ -100,6 +102,7 @@ public struct Agent: Equatable, Decodable, Sendable {
         cwd: String,
         task: String?,
         message: String?,
+        sessionTitle: String? = nil,
         lastAssistantMessage: String? = nil,
         createdAt: Int64 = 0,
         lastReportAt: Int64 = 0,
@@ -113,6 +116,7 @@ public struct Agent: Equatable, Decodable, Sendable {
         self.cwd = cwd
         self.task = task
         self.message = message
+        self.sessionTitle = sessionTitle
         self.lastAssistantMessage = lastAssistantMessage
         self.createdAt = createdAt
         self.lastReportAt = lastReportAt
@@ -129,6 +133,7 @@ public struct Agent: Equatable, Decodable, Sendable {
         cwd = try container.decode(String.self, forKey: .cwd)
         task = try container.decodeIfPresent(String.self, forKey: .task)
         message = try container.decodeIfPresent(String.self, forKey: .message)
+        sessionTitle = try container.decodeIfPresent(String.self, forKey: .sessionTitle)
         lastAssistantMessage = try container.decodeIfPresent(String.self, forKey: .lastAssistantMessage)
         createdAt = try container.decodeIfPresent(Int64.self, forKey: .createdAt) ?? 0
         lastReportAt = try container.decodeIfPresent(Int64.self, forKey: .lastReportAt) ?? 0

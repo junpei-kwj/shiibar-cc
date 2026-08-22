@@ -292,6 +292,7 @@ fn create_entry(report: &ReportPayload, now: i64, status: Status) -> AgentEntry 
         last_seen: now,
         task: report.prompt.clone(),
         message: None,
+        session_title: report.session_title.clone(),
         last_assistant_message: None,
         // Registration via a hook report (§3.6): both timestamps start at
         // `now` — `created_at` never moves again, `last_report_at` moves on
@@ -314,6 +315,9 @@ fn apply_common_overwrites(entry: &mut AgentEntry, report: &ReportPayload, now: 
     entry.last_report_at = now;
     if let Some(prompt) = &report.prompt {
         entry.task = Some(prompt.clone());
+    }
+    if let Some(title) = &report.session_title {
+        entry.session_title = Some(title.clone());
     }
 }
 
@@ -367,6 +371,7 @@ pub fn apply_reconcile_session(
                 last_seen: now,
                 task: None,
                 message,
+                session_title: None,
                 // reconcile never knows a session's last assistant reply —
                 // only the Stop hook carries that (§3.6).
                 last_assistant_message: None,
@@ -446,6 +451,7 @@ mod reconcile_tests {
             } else {
                 None
             },
+            session_title: None,
             last_assistant_message: if status == Status::Idle {
                 Some("old reply".into())
             } else {

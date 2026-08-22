@@ -97,6 +97,7 @@ pub fn build_report(
     let prompt = str_field(raw, "prompt")
         .filter(|p| !p.starts_with(TASK_NOTIFICATION_PREFIX))
         .map(|p| truncate_chars(&p, TASK_TRUNCATE_CHARS));
+    let session_title = str_field(raw, "session_title");
     let background_tasks = raw
         .get("background_tasks")
         .and_then(|v| v.as_array())
@@ -117,6 +118,7 @@ pub fn build_report(
         notification_type,
         message,
         prompt,
+        session_title,
         background_tasks,
         last_assistant_message,
     }))

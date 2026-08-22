@@ -23,6 +23,7 @@ fn base_payload(event: HookEvent) -> ReportPayload {
         notification_type: None,
         message: None,
         prompt: None,
+        session_title: None,
         background_tasks: None,
         last_assistant_message: None,
     }
@@ -43,6 +44,7 @@ fn existing(status: Status, unreviewed: bool) -> AgentEntry {
         } else {
             None
         },
+        session_title: None,
         last_assistant_message: if status == Status::Idle {
             Some("old reply".into())
         } else {

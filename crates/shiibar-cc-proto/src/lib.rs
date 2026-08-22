@@ -44,6 +44,8 @@ pub struct Agent {
     pub task: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub session_title: Option<String>,
     /// Last assistant reply as of the most recent completion (Stop with
     /// empty `background_tasks`), truncated to 200 chars (§9). Cleared when
     /// the entry transitions to `working` (§3.6). Forward-compatible
@@ -136,6 +138,8 @@ pub struct ReportPayload {
     pub message: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub prompt: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub session_title: Option<String>,
     /// Opaque for M1: real shape is still unverified (DESIGN.md §7-2c). Only
     /// emptiness is used by the state machine.
     #[serde(skip_serializing_if = "Option::is_none", default)]
@@ -417,6 +421,7 @@ mod tests {
             cwd: "/c".into(),
             task: None,
             message: None,
+            session_title: None,
             last_assistant_message: None,
             created_at: 0,
             last_report_at: 0,
@@ -441,6 +446,7 @@ mod tests {
             cwd: "/c".into(),
             task: Some("implement the docs build".into()),
             message: None,
+            session_title: None,
             last_assistant_message: Some("Done. All 54 tests pass.".into()),
             created_at: 100,
             last_report_at: 200,
@@ -474,6 +480,7 @@ mod tests {
             cwd: "/c".into(),
             task: None,
             message: None,
+            session_title: None,
             last_assistant_message: None,
             created_at: 100,
             last_report_at: 200,

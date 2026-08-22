@@ -74,6 +74,7 @@ mod tests {
             cwd: cwd.to_string(),
             task: None,
             message: None,
+            session_title: None,
             last_assistant_message: None,
             created_at: 1,
             last_report_at: 1,

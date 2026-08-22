@@ -135,6 +135,7 @@ pub fn report_payload(
         notification_type: None,
         message: None,
         prompt: None,
+        session_title: None,
         background_tasks: None,
         last_assistant_message: None,
     }
