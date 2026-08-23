@@ -99,6 +99,12 @@ pub fn run(event_arg: Option<String>, socket_path: &Path) {
     // writes only on `Some` and never clears, so the title sticks once set;
     // re-deriving it on every PostToolUse would re-read a multi-megabyte
     // transcript to produce the same string.
+    //
+    // SessionStart only yields a title when it resumes or compacts an
+    // existing transcript: Claude Code writes the first `ai-title` after
+    // several turns, never before the first `user` line (0 of the 135
+    // title-bearing transcripts in the local corpus), so a fresh session
+    // stays untitled until its first UserPromptSubmit.
     if payload.session_title.is_none()
         && matches!(event, HookEvent::UserPromptSubmit | HookEvent::SessionStart)
     {
