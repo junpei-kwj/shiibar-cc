@@ -5,7 +5,7 @@
 //! brief: "clean it up if it duplicates the M1 shiibar-cc side").
 
 use shiibar_cc_proto::extract::ProcInfo;
-use shiibar_cc_proto::{HookEvent, ReportPayload, Request, codec, extract};
+use shiibar_cc_proto::{HookEvent, ReportPayload, Request, codec, extract, title};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
@@ -73,7 +73,7 @@ pub fn run(event_arg: Option<String>, socket_path: &Path) {
     };
     let now = now_epoch_secs();
 
-    let payload = match extract::build_report(
+    let mut payload = match extract::build_report(
         event,
         &raw,
         term_program.as_deref(),
@@ -89,10 +89,39 @@ pub fn run(event_arg: Option<String>, socket_path: &Path) {
         }
     };
 
+    // Claude Code sends no title of its own in the hook payload, so the
+    // transcript it points at is the only source (see `title`). A payload
+    // that does carry `session_title` still wins — build_report already read
+    // it, and this only fills the gap.
+    //
+    // Just the two events that can introduce a new title pay the file read.
+    // The daemon's overwrite rule (shiibar-ccd `apply_common_overwrites`)
+    // writes only on `Some` and never clears, so the title sticks once set;
+    // re-deriving it on every PostToolUse would re-read a multi-megabyte
+    // transcript to produce the same string.
+    if payload.session_title.is_none()
+        && matches!(event, HookEvent::UserPromptSubmit | HookEvent::SessionStart)
+    {
+        payload.session_title = session_title_from_transcript(&raw);
+    }
+
     // From here on, failures (no daemon, timeout, broken pipe, ...) are
     // expected/routine and must stay silent (§4.1: hooks must not be
     // disturbed by shiibar-ccd being absent).
     send_with_timeout(payload, socket_path.to_path_buf());
+}
+
+/// Title of the session this hook belongs to, read out of the transcript
+/// named by the payload's `transcript_path`.
+///
+/// Every failure is `None` and silent — no `transcript_path` key, an
+/// unreadable or half-written file, a transcript with no title record yet.
+/// `report` must never disturb the hook (§4.1), and the display side falls
+/// back to the task on its own.
+fn session_title_from_transcript(raw: &serde_json::Value) -> Option<String> {
+    let path = raw.get("transcript_path")?.as_str()?;
+    let content = std::fs::read_to_string(path).ok()?;
+    title::title_from_transcript(&content)
 }
 
 fn parse_event(s: &str) -> Option<HookEvent> {

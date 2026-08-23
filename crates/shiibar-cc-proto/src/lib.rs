@@ -7,6 +7,7 @@
 
 pub mod codec;
 pub mod extract;
+pub mod title;
 
 use serde::{Deserialize, Serialize};
 
