@@ -8,6 +8,13 @@ use shiibar_cc_proto::{
 };
 
 /// Result of applying one event to (possibly absent) existing state.
+///
+/// Carrying `session_title` pushes the payload variant to 208 bytes, past
+/// `clippy::large_enum_variant`'s 200-byte spread. Boxing is the lint's
+/// suggested fix, but these values are built and consumed one at a time —
+/// an extra heap allocation buys nothing, and every construction and match
+/// site would have to wrap and unwrap. Kept flat deliberately.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     /// Unregistered target + an event the table marks "ignore": nothing

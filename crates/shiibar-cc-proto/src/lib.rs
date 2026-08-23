@@ -169,6 +169,14 @@ pub struct ReconcileSession {
 }
 
 /// Requests a client may send, tagged by `cmd` (§4.2).
+///
+/// `Report` is far larger than the other variants (232 bytes vs 25 once
+/// `session_title` is carried), which trips `clippy::large_enum_variant`'s
+/// 200-byte spread. Boxing it is the lint's suggested fix, but a `Request`
+/// is built once per hook invocation and dropped immediately — an extra
+/// heap allocation on that path buys nothing, and every construction site
+/// would have to wrap and unwrap it. Kept flat deliberately.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum Request {
